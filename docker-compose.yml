@@ -1,0 +1,177 @@
+name: ballast
+
+x-backend-env: &backend-env
+  BALLAST_ENV: ${BALLAST_ENV:-development}
+  BALLAST_DATABASE_URL: postgresql+asyncpg://ballast:${POSTGRES_PASSWORD:-ballast}@postgres:5432/ballast
+  BALLAST_REDIS_URL: redis://redis:6379/0
+  BALLAST_TEMPORAL_HOST: temporal:7233
+  BALLAST_TEMPORAL_UI_URL: ${BALLAST_TEMPORAL_UI_URL:-http://localhost:8088}
+  BALLAST_MOCK_SERVICES_URL: http://mock-services:9000
+  BALLAST_MOCK_API_KEY: ${BALLAST_MOCK_API_KEY:-mock-integration-key}
+  BALLAST_JWT_SECRET: ${BALLAST_JWT_SECRET:-dev-only-insecure-secret-change-me-0123456789}
+  BALLAST_ENCRYPTION_KEY: ${BALLAST_ENCRYPTION_KEY:-}
+  BALLAST_COOKIE_SECURE: ${BALLAST_COOKIE_SECURE:-false}
+  BALLAST_CORS_ORIGINS: '["http://localhost:3000","http://localhost:5173"]'
+  BALLAST_LLM_PROVIDER: ${BALLAST_LLM_PROVIDER:-ollama}
+  BALLAST_LLM_FALLBACK: ${BALLAST_LLM_FALLBACK:-heuristic}
+  BALLAST_OLLAMA_BASE_URL: ${BALLAST_OLLAMA_BASE_URL:-http://ollama:11434}
+  BALLAST_OLLAMA_MODEL: ${BALLAST_OLLAMA_MODEL:-qwen2.5:3b}
+  BALLAST_OPENAI_BASE_URL: ${BALLAST_OPENAI_BASE_URL:-https://api.groq.com/openai/v1}
+  BALLAST_OPENAI_API_KEY: ${BALLAST_OPENAI_API_KEY:-}
+  BALLAST_OPENAI_MODEL: ${BALLAST_OPENAI_MODEL:-llama-3.1-8b-instant}
+  BALLAST_LOG_JSON: "true"
+  BALLAST_STORAGE_DIR: /data/documents
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ballast
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ballast}
+      POSTGRES_DB: ballast
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ballast -d ballast"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  temporal:
+    image: temporalio/auto-setup:1.25.2
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: ballast
+      POSTGRES_PWD: ${POSTGRES_PASSWORD:-ballast}
+      POSTGRES_SEEDS: postgres
+    ports:
+      - "7233:7233"
+
+  temporal-ui:
+    image: temporalio/ui:2.31.2
+    restart: unless-stopped
+    depends_on: [temporal]
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8088:8080"
+
+  migrate:
+    build: ./backend
+    image: ballast-backend:latest
+    environment: *backend-env
+    command: ["sh", "-c", "alembic upgrade head && python -m ballast.seed"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: ballast-backend:latest
+    restart: unless-stopped
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - documents:/data/documents
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    image: ballast-backend:latest
+    restart: unless-stopped
+    command: ["python", "-m", "ballast.worker.main", "--queues", "main"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - documents:/data/documents
+    deploy:
+      replicas: 2
+
+  worker-ai:
+    image: ballast-backend:latest
+    restart: unless-stopped
+    command: ["python", "-m", "ballast.worker.main", "--queues", "ai"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - documents:/data/documents
+
+  mock-services:
+    image: ballast-backend:latest
+    restart: unless-stopped
+    command: ["uvicorn", "mock_services.app:app", "--host", "0.0.0.0", "--port", "9000"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "3000:80"
+
+  # Local LLM. Enable with:  docker compose --profile ollama up -d
+  # (or run Ollama natively and set BALLAST_OLLAMA_BASE_URL=http://host.docker.internal:11434)
+  ollama:
+    image: ollama/ollama:0.5.4
+    restart: unless-stopped
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+  ollama-pull:
+    image: ollama/ollama:0.5.4
+    profiles: ["ollama"]
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "sleep 3 && ollama pull ${BALLAST_OLLAMA_MODEL:-qwen2.5:3b}"]
+    restart: "no"
+
+volumes:
+  pgdata:
+  redisdata:
+  documents:
+  ollama:
