@@ -9,15 +9,16 @@ import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { time } from "../lib/format";
 import type { ExecutionSummary, Paged } from "../lib/types";
+import { useChartTheme } from "../lib/theme";
 import { useEventStream } from "../lib/useEventStream";
 import { ExecutionTable } from "./Executions";
 
 const SERIES = [
-  { key: "completed", color: "#34d399", label: "Completed" },
-  { key: "rejected", color: "#fbbf24", label: "Rejected" },
-  { key: "failed", color: "#fb7185", label: "Failed" },
-  { key: "waiting_approval", color: "#a78bfa", label: "Awaiting approval" },
-  { key: "running", color: "#38bdf8", label: "Running" },
+  { key: "completed", color: "emerald-400", label: "Completed" },
+  { key: "rejected", color: "amber-400", label: "Rejected" },
+  { key: "failed", color: "rose-400", label: "Failed" },
+  { key: "waiting_approval", color: "violet-400", label: "Awaiting approval" },
+  { key: "running", color: "sky-400", label: "Running" },
 ];
 
 function secs(v?: number | null) {
@@ -59,6 +60,7 @@ function LiveFeed() {
 }
 
 export default function Dashboard() {
+  const ct = useChartTheme();
   const { session, can } = useAuth();
   const [open, setOpen] = useState(false);
   const overview = useQuery({ queryKey: ["analytics", "overview"], queryFn: () => api<any>("/analytics/overview?days=14"), refetchInterval: 15_000 });
@@ -90,21 +92,21 @@ export default function Dashboard() {
             <Card title="Execution outcomes" subtitle="Daily executions by final status">
               <div className="h-72 p-4">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={d.timeline} margin={{ left: -20, right: 8, top: 8 }}>
+                  <AreaChart data={(d.timeline as any[]).map((p) => ({ ...Object.fromEntries(SERIES.map((s) => [s.key, 0])), ...p }))} margin={{ left: -20, right: 8, top: 8 }}>
                     <defs>
                       {SERIES.map((s) => (
                         <linearGradient key={s.key} id={`g-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={s.color} stopOpacity={0.45} />
-                          <stop offset="100%" stopColor={s.color} stopOpacity={0.02} />
+                          <stop offset="0%" stopColor={ct.tc(s.color)} stopOpacity={0.32} />
+                          <stop offset="100%" stopColor={ct.tc(s.color)} stopOpacity={0.02} />
                         </linearGradient>
                       ))}
                     </defs>
-                    <CartesianGrid stroke="#1d2645" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} tickFormatter={(v) => v.slice(5)} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={{ background: "#0f1529", border: "1px solid rgba(255,255,255,.08)", borderRadius: 10, fontSize: 12 }} />
+                    <CartesianGrid stroke={ct.grid} strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="date" tick={ct.tick} tickFormatter={(v) => v.slice(5)} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={ct.tick} axisLine={false} tickLine={false} />
+                    <Tooltip {...ct.tooltip} />
                     {SERIES.map((s) => (
-                      <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stackId="1" stroke={s.color} fill={`url(#g-${s.key})`} strokeWidth={1.5} />
+                      <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stackId="1" stroke={ct.tc(s.color)} fill={`url(#g-${s.key})`} strokeWidth={1.5} />
                     ))}
                   </AreaChart>
                 </ResponsiveContainer>

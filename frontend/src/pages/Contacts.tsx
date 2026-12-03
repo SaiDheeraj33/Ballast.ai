@@ -8,7 +8,7 @@ import { Button, Card, Modal, PageHeader, PageLoader, Pill, Tabs, Toggle, cn } f
 import { prettyValue, type Agent, type Contact, type ContactDetail } from "../lib/agentTypes";
 import { api, errorMessage } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { ago } from "../lib/format";
+import { ago, agoShort } from "../lib/format";
 import { useEventStream } from "../lib/useEventStream";
 
 const STAGE_META: Record<string, { label: string; tone: string; bar: string }> = {
@@ -25,7 +25,7 @@ function Score({ value }: { value: number }) {
   const color = value >= 70 ? "bg-emerald-400" : value >= 40 ? "bg-amber-400" : "bg-slate-500";
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-14 overflow-hidden rounded-full bg-white/[0.06]"><div className={cn("h-full", color)} style={{ width: `${value}%` }} /></div>
+      <div className="h-1.5 w-10 overflow-hidden rounded-full bg-white/[0.08]"><div className={cn("h-full", color)} style={{ width: `${value}%` }} /></div>
       <span className="font-mono text-xs text-slate-400">{value}</span>
     </div>
   );
@@ -193,7 +193,7 @@ function Pipeline({ items, onOpen }: { items: Contact[]; onOpen: (id: string) =>
                 <div key={c.id} draggable={can("contacts:write")} onDragStart={() => setDragging(c.id)} onClick={() => onOpen(c.id)} className="cursor-pointer rounded-lg border border-white/[0.07] bg-ink-850 p-2.5 shadow-sm transition hover:border-white/20">
                   <div className="flex items-center justify-between"><span className="truncate text-sm text-slate-100">{c.name}</span>{c.dnc && <Ban className="h-3.5 w-3.5 text-rose-400" />}</div>
                   <div className="truncate text-[11px] text-slate-500">{c.company ?? c.segment}</div>
-                  <div className="mt-1.5 flex items-center justify-between"><Score value={c.score} />{c.last_contacted_at && <span className="text-[10px] text-slate-600">{ago(c.last_contacted_at)}</span>}</div>
+                  <div className="mt-2 flex items-center justify-between gap-2"><Score value={c.score} />{c.last_contacted_at && <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-slate-500" title={ago(c.last_contacted_at)}>{agoShort(c.last_contacted_at)}</span>}</div>
                 </div>
               ))}
             </div>

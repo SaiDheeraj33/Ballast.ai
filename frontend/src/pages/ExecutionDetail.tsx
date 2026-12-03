@@ -210,7 +210,7 @@ export default function ExecutionDetail() {
 
       {pendingApproval && (
         <Card
-          className="border-violet-500/30 shadow-[0_0_0_1px_rgba(139,92,246,.15),0_10px_40px_-12px_rgba(139,92,246,.35)]"
+          className="border-violet-500/30 shadow-[0_0_0_1px_rgb(var(--orange-500)/.35),0_10px_30px_-12px_rgb(var(--orange-500)/.3)]"
           title={<span className="flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-violet-300" /> {pendingApproval.title}</span>}
           subtitle="The workflow is durably paused (no worker resources held) until a reviewer decides."
         >

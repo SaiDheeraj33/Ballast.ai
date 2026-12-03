@@ -1,0 +1,21 @@
+{
+  // Runs the whole Ballast stack (Postgres, Redis, Temporal dev server, API, workers, nginx + console)
+  // in one container and serves it on port 7860. Used to host the public demo backend on GitHub Codespaces.
+  "name": "Ballast (all-in-one)",
+  "build": {
+    "context": "..",
+    "dockerfile": "../deploy/huggingface/Dockerfile"
+  },
+  "overrideCommand": true,
+  "remoteUser": "user",
+  "containerUser": "user",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "postStartCommand": "nohup /app/deploy/start.sh > /tmp/ballast.log 2>&1 &",
+  "forwardPorts": [7860],
+  "portsAttributes": {
+    "7860": { "label": "Ballast", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

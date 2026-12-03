@@ -1,5 +1,30 @@
 # Deploying for free
 
+## Option A: public demo on GitHub Codespaces + Vercel (free, no card)
+
+The backend runs as **one container** (`deploy/huggingface/Dockerfile`, wired up by `.devcontainer/`):
+Postgres, Redis, a Temporal dev server, the API, two workers, the AI worker, mock services and nginx under
+supervisord, all on port 7860. The frontend is deployed to Vercel, which forwards `/api/*` and `/temporal/*` to the
+codespace, so the browser stays same-origin and the strict session cookies keep working.
+
+1. On GitHub: **Code → Codespaces → ⋯ → New with options**, pick the branch and the 2-core machine, create.
+   The first build takes ~5–8 minutes; `postStartCommand` then boots the stack (`/tmp/ballast.log`).
+2. In the codespace **Ports** tab, right-click port 7860 → *Port visibility → Public*. The URL looks like
+   `https://<codespace-name>-7860.app.github.dev` and stays the same when the codespace is stopped and restarted.
+3. Set `BACKEND_HOST` in `frontend/vercel.json` to `<codespace-name>-7860.app.github.dev`, then
+   `cd frontend && vercel deploy --prod`.
+
+Trade-offs: the free quota is 120 core-hours a month (≈60 h on a 2-core machine), and a codespace stops after its
+idle timeout (default 30 min, configurable up to 4 h in GitHub settings). Start it before a demo: it resumes with
+the same URL and the same data. Secrets are generated on first boot and persisted in `/data/secrets.env`
+unless `BALLAST_JWT_SECRET` / `BALLAST_ENCRYPTION_KEY` are provided as codespace secrets.
+
+The same image runs on any single-container host (`docker build -f deploy/huggingface/Dockerfile -t ballast-aio .
+&& docker run -p 7860:7860 ballast-aio`), e.g. a Hugging Face Docker Space (PRO plan required since 2026;
+`deploy/huggingface/SPACE_README.md` is the Space card) or Northflank.
+
+## Option B: your own server (persistent)
+
 The whole stack (Postgres, Redis, Temporal, API, 3 workers, sandbox, frontend) uses about 2.5 GB of RAM.
 Running Ollama with `qwen2.5:3b` adds about 3 GB. The best free host is an **Oracle Cloud "Always Free" Ampere VM**
 (up to 4 OCPU / 24 GB RAM, ARM64). All images used here are multi-arch.

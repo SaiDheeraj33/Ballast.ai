@@ -67,7 +67,7 @@ export function ExecutionTable({ items, compact }: { items: ExecutionSummary[]; 
                 </td>
                 {!compact && <td className="table-cell text-slate-400">{e.started_by}</td>}
                 <td className="table-cell font-mono text-xs text-slate-400">{e.completed_at ? duration(e.duration_ms) : "…"}</td>
-                <td className="table-cell text-right text-xs text-slate-500">{ago(e.created_at)}</td>
+                <td className="table-cell whitespace-nowrap text-right text-xs text-slate-500" title={e.created_at ?? undefined}>{ago(e.created_at)}</td>
               </tr>
             );
           })}

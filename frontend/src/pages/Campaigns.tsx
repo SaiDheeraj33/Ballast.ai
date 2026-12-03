@@ -134,7 +134,7 @@ export default function Campaigns() {
                   <td className="table-cell"><StatusBadge status={CAMPAIGN_STATUS[c.status] ?? c.status} /> <span className="text-[11px] capitalize text-slate-500">{c.status === "paused" ? "paused" : ""}</span></td>
                   <td className="table-cell"><ProgressBar stats={c.stats} /><div className="mt-1 text-[11px] text-slate-500">{c.stats.done ?? 0}/{c.stats.total ?? 0} done{c.stats.in_progress ? ` · ${c.stats.in_progress} on call` : ""}</div></td>
                   <td className="table-cell font-semibold text-emerald-300">{c.stats.success ?? 0}</td>
-                  <td className="table-cell text-xs text-slate-500">{ago(c.created_at)}</td>
+                  <td className="table-cell whitespace-nowrap text-xs text-slate-500">{ago(c.created_at)}</td>
                 </tr>
               ))}
             </tbody>

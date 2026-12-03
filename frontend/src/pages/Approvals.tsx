@@ -46,7 +46,7 @@ export default function Approvals() {
           ) : (
             <div className="max-h-[70vh] divide-y divide-white/[0.04] overflow-y-auto">
               {items.map((a) => (
-                <button key={a.id} onClick={() => setSelectedId(a.id)} className={cn("block w-full px-4 py-3 text-left transition hover:bg-white/[0.03]", selected?.id === a.id && "bg-indigo-500/[0.08] shadow-[inset_2px_0_0_#818cf8]")}>
+                <button key={a.id} onClick={() => setSelectedId(a.id)} className={cn("block w-full px-4 py-3 text-left transition hover:bg-white/[0.03]", selected?.id === a.id && "bg-indigo-500/[0.08] shadow-[inset_2px_0_0_rgb(var(--indigo-500))]")}>
                   <div className="flex items-center justify-between gap-2">
                     <div className="truncate text-sm font-medium text-slate-100">{a.title}</div>
                     <StatusBadge status={a.status} />

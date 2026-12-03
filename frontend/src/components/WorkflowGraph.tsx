@@ -3,6 +3,7 @@ import "@xyflow/react/dist/style.css";
 import { Bot, CheckCircle2, Cog, GitBranch, Loader2, Plug, RotateCcw, ShieldAlert, ShieldCheck, Undo2, UserCheck, XCircle } from "lucide-react";
 import { useMemo } from "react";
 import type { Step, StepSpec } from "../lib/types";
+import { useTheme, useTokens } from "../lib/theme";
 import { cn } from "./ui";
 
 interface StepNodeData extends Record<string, unknown> {
@@ -14,9 +15,9 @@ interface StepNodeData extends Record<string, unknown> {
 
 const STATUS_RING: Record<string, string> = {
   pending: "border-white/10",
-  running: "border-sky-400/70 shadow-[0_0_0_4px_rgba(56,189,248,.12)]",
-  retrying: "border-amber-400/70 shadow-[0_0_0_4px_rgba(251,191,36,.12)]",
-  waiting: "border-violet-400/70 shadow-[0_0_0_4px_rgba(167,139,250,.15)]",
+  running: "border-sky-400/70 shadow-[0_0_0_4px_rgb(var(--sky-500)/.14)]",
+  retrying: "border-amber-400/70 shadow-[0_0_0_4px_rgb(var(--amber-500)/.14)]",
+  waiting: "border-violet-400/70 shadow-[0_0_0_4px_rgb(var(--violet-500)/.16)]",
   completed: "border-emerald-500/50",
   failed: "border-rose-500/70",
   skipped: "border-dashed border-white/15 opacity-60",
@@ -106,6 +107,8 @@ export function WorkflowGraph({
   onSelect?: (id: string) => void;
   height?: number;
 }) {
+  const { resolved } = useTheme();
+  const tc = useTokens();
   const byId = useMemo(() => Object.fromEntries((steps ?? []).map((s) => [s.step_id, s])), [steps]);
   const { nodes, edges } = useMemo(() => {
     const COLS = 2;
@@ -131,14 +134,14 @@ export function WorkflowGraph({
         source: prev.id,
         target: spec.id,
         animated: st === "running" || st === "retrying" || st === "waiting",
-        style: { stroke: active ? "#6366f1" : "#2a3560", strokeWidth: 1.5 },
+        style: { stroke: active ? "rgb(var(--indigo-500))" : "rgb(var(--ink-600))", strokeWidth: 1.5 },
       };
     });
     return { nodes, edges };
   }, [specs, byId, selected, onSelect]);
 
   return (
-    <div style={{ height }} className="rounded-xl border border-white/[0.06] bg-ink-950/60">
+    <div style={{ height }} className="overflow-hidden rounded-xl bg-ink-950 ring-1 ring-inset ring-white/[0.06]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -148,9 +151,9 @@ export function WorkflowGraph({
         proOptions={{ hideAttribution: true }}
         nodesConnectable={false}
         minZoom={0.3}
-        colorMode="dark"
+        colorMode={resolved}
       >
-        <Background color="#1d2645" gap={22} size={1.2} />
+        <Background color={tc("ink-600")} gap={22} size={1.2} />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>

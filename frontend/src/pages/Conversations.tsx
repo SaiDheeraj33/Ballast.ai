@@ -56,7 +56,7 @@ export function ConversationTable({ items, compact }: { items: Conversation[]; c
               {!compact && <td className="table-cell"><SentimentPill value={c.sentiment} /></td>}
               {!compact && <td className="table-cell font-mono text-xs text-slate-300">{c.qa_score ?? "—"}</td>}
               <td className="table-cell font-mono text-xs text-slate-400">{c.metrics?.duration_s !== undefined ? duration(c.metrics.duration_s * 1000) : "live"}</td>
-              <td className="table-cell text-xs text-slate-500">{ago(c.started_at)}</td>
+              <td className="table-cell whitespace-nowrap text-xs text-slate-500">{ago(c.started_at)}</td>
             </tr>
           ))}
         </tbody>

@@ -47,7 +47,7 @@ function ServiceCard({ id, name, desc, cfg, writable }: { id: string; name: stri
   };
   const hot = local.failure_rate > 0 || local.commit_then_fail_rate > 0 || local.timeout_rate > 0 || local.latency_ms > 0 || local.fail_next > 0;
   return (
-    <div className={cn("card p-4", hot && "border-rose-500/30 shadow-[0_0_0_1px_rgba(244,63,94,.12)]")}>
+    <div className={cn("card p-4", hot && "border-rose-500/30 shadow-[0_0_0_1px_rgb(var(--rose-500)/.25)]")}>
       <div className="flex items-center justify-between">
         <div><div className="text-sm font-semibold text-white">{name}</div><div className="text-[11px] text-slate-500">{desc}</div></div>
         {hot ? <Pill tone="rose">faults active</Pill> : <Pill tone="emerald">healthy</Pill>}

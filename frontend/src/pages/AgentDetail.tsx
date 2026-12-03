@@ -164,7 +164,7 @@ function Playground({ agent }: { agent: Agent }) {
                   <button
                     onClick={() => (speech.listening ? speech.stopListening() : speech.listen((t) => send(t)))}
                     disabled={thinking}
-                    className={cn("flex h-14 w-14 items-center justify-center rounded-full border transition disabled:opacity-50", speech.listening ? "border-rose-400/50 bg-rose-500/20 text-rose-200 shadow-[0_0_0_8px_rgba(244,63,94,0.12)]" : "border-indigo-400/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/30")}
+                    className={cn("flex h-14 w-14 items-center justify-center rounded-full border transition disabled:opacity-50", speech.listening ? "border-rose-400/50 bg-rose-500/20 text-rose-200 shadow-[0_0_0_8px_rgb(var(--rose-500)/0.12)]" : "border-indigo-400/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/30")}
                     title={speech.listening ? "Stop listening" : "Talk"}
                   >
                     {speech.listening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
@@ -173,7 +173,7 @@ function Playground({ agent }: { agent: Agent }) {
                 <button onClick={() => { setMuted((m) => !m); speech.stopSpeaking(); }} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10" title={muted ? "Unmute agent" : "Mute agent"}>
                   {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                 </button>
-                <button onClick={hangUp} className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-500 text-white shadow-lg hover:bg-rose-400" title="End call">
+                <button onClick={hangUp} className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-500 text-paper shadow-md hover:brightness-110" title="End call">
                   <PhoneOff className="h-5 w-5" />
                 </button>
               </div>

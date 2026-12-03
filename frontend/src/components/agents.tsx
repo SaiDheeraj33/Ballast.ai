@@ -34,7 +34,7 @@ export function AgentAvatar({ persona, size = "md", speaking = false }: { person
           <span className={cn("absolute -inset-2 animate-pulse rounded-full bg-gradient-to-br opacity-20 blur-md", personaGradient(persona))} />
         </>
       )}
-      <div className={cn("relative flex items-center justify-center rounded-full bg-gradient-to-br font-semibold text-white shadow-lg ring-1 ring-white/20", personaGradient(persona), sizes[size])}>
+      <div className={cn("relative flex items-center justify-center rounded-full bg-gradient-to-br font-semibold text-paper shadow-md ring-1 ring-black/5 dark:ring-white/20", personaGradient(persona), sizes[size])}>
         {(persona || "?")[0]}
       </div>
     </div>
@@ -128,7 +128,7 @@ export function Transcript({ turns, persona, interim, thinking }: { turns: Turn[
           <div key={t.seq} className={cn("flex animate-fadeIn gap-2.5", agent ? "" : "flex-row-reverse")}>
             {agent ? <AgentAvatar persona={persona} size="sm" /> : <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] text-slate-300">You</div>}
             <div className={cn("max-w-[78%]", agent ? "" : "text-right")}>
-              <div className={cn("inline-block rounded-2xl px-3.5 py-2 text-left text-[13.5px] leading-relaxed", agent ? "rounded-tl-sm border border-white/[0.07] bg-white/[0.04] text-slate-100" : "rounded-tr-sm bg-gradient-to-br from-indigo-500 to-indigo-600 text-white")}>
+              <div className={cn("inline-block rounded-2xl px-3.5 py-2 text-left text-[13.5px] leading-relaxed", agent ? "rounded-tl-sm border border-white/[0.07] bg-white/[0.04] text-slate-100" : "rounded-tr-sm bg-brand-600 text-paper dark:bg-brand-500")}>
                 {t.text}
               </div>
               <div className={cn("mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500", agent ? "" : "justify-end")}>
@@ -221,8 +221,8 @@ function ScoreRing({ value, label, color }: { value: number; label: string; colo
   return (
     <div className="flex flex-col items-center">
       <svg width="68" height="68" className="-rotate-90">
-        <circle cx="34" cy="34" r={r} stroke="rgba(255,255,255,0.07)" strokeWidth="6" fill="none" />
-        <circle cx="34" cy="34" r={r} stroke={color} strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(100, value)) / 100)} className="transition-all duration-700" />
+        <circle cx="34" cy="34" r={r} strokeWidth="6" fill="none" className="stroke-white/[0.07]" />
+        <circle cx="34" cy="34" r={r} strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(100, value)) / 100)} className={cn("transition-all duration-700", color)} />
       </svg>
       <div className="-mt-[46px] mb-[18px] text-lg font-semibold text-white">{Math.round(value)}</div>
       <div className="text-[11px] text-slate-400">{label}</div>
@@ -240,8 +240,8 @@ export function AnalysisPanel({ analysis }: { analysis: Analysis }) {
         subtitle={<>Facts computed deterministically · narrative by {meta.provider === "heuristic" ? "deterministic fallback" : `${meta.provider ?? "—"} ${meta.model ?? ""}`}{meta.degraded ? " (degraded)" : ""}</>}
       >
         <div className="flex flex-wrap items-center gap-6 border-b border-white/[0.06] px-5 py-4">
-          <ScoreRing value={analysis.qa.score} label="QA score" color={analysis.qa.score >= 80 ? "#34d399" : analysis.qa.score >= 60 ? "#fbbf24" : "#fb7185"} />
-          <ScoreRing value={analysis.lead_score} label="Lead score" color="#818cf8" />
+          <ScoreRing value={analysis.qa.score} label="QA score" color={analysis.qa.score >= 80 ? "stroke-emerald-400" : analysis.qa.score >= 60 ? "stroke-amber-400" : "stroke-rose-400"} />
+          <ScoreRing value={analysis.lead_score} label="Lead score" color="stroke-indigo-400" />
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs text-slate-400">Outcome <DispositionPill value={analysis.disposition} /></div>
             <div className="flex items-center gap-2 text-xs text-slate-400">Sentiment <SentimentPill value={ins.sentiment} /> <span className="font-mono text-[11px] text-slate-500">{ins.sentiment_score?.toFixed?.(2)}</span></div>

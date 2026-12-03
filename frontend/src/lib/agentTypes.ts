@@ -205,20 +205,20 @@ export interface Campaign {
   live?: Record<string, any> | null;
 }
 
-export const DISPOSITION_META: Record<string, { label: string; tone: string; color: string }> = {
-  appointment_booked: { label: "Appointment booked", tone: "emerald", color: "#34d399" },
-  promise_to_pay: { label: "Promise to pay", tone: "emerald", color: "#10b981" },
-  qualified: { label: "Qualified", tone: "cyan", color: "#22d3ee" },
-  callback_requested: { label: "Callback requested", tone: "indigo", color: "#818cf8" },
-  transferred: { label: "Transferred to human", tone: "violet", color: "#a78bfa" },
-  info_provided: { label: "Info provided", tone: "slate", color: "#94a3b8" },
-  not_qualified: { label: "Not qualified", tone: "amber", color: "#fbbf24" },
-  insurance_not_covered: { label: "Not covered", tone: "amber", color: "#f59e0b" },
-  not_interested: { label: "Opted out (DNC)", tone: "rose", color: "#fb7185" },
-  wrong_number: { label: "Wrong number", tone: "rose", color: "#f43f5e" },
-  incomplete: { label: "Incomplete", tone: "slate", color: "#64748b" },
-  no_answer: { label: "No answer", tone: "slate", color: "#475569" },
-  voicemail: { label: "Voicemail", tone: "slate", color: "#334155" },
+export const DISPOSITION_META: Record<string, { label: string; tone: string; /** design token, resolve with useTokens() */ color: string }> = {
+  appointment_booked: { label: "Appointment booked", tone: "emerald", color: "emerald-400" },
+  promise_to_pay: { label: "Promise to pay", tone: "emerald", color: "emerald-500" },
+  qualified: { label: "Qualified", tone: "cyan", color: "cyan-400" },
+  callback_requested: { label: "Callback requested", tone: "indigo", color: "indigo-400" },
+  transferred: { label: "Transferred to human", tone: "violet", color: "violet-400" },
+  info_provided: { label: "Info provided", tone: "slate", color: "sky-400" },
+  not_qualified: { label: "Not qualified", tone: "amber", color: "amber-400" },
+  insurance_not_covered: { label: "Not covered", tone: "amber", color: "amber-500" },
+  not_interested: { label: "Opted out (DNC)", tone: "rose", color: "rose-400" },
+  wrong_number: { label: "Wrong number", tone: "rose", color: "rose-500" },
+  incomplete: { label: "Incomplete", tone: "slate", color: "slate-500" },
+  no_answer: { label: "No answer", tone: "slate", color: "slate-600" },
+  voicemail: { label: "Voicemail", tone: "slate", color: "slate-700" },
 };
 
 export const PERSONA_COLORS: Record<string, string> = {

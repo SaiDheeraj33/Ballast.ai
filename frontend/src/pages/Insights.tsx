@@ -7,6 +7,7 @@ import { Card, EmptyState, PageHeader, PageLoader, StatCard, Tabs } from "../com
 import { DISPOSITION_META } from "../lib/agentTypes";
 import { api } from "../lib/api";
 import { pct } from "../lib/format";
+import { useChartTheme } from "../lib/theme";
 import { useEventStream } from "../lib/useEventStream";
 
 interface InsightsData {
@@ -20,10 +21,10 @@ interface InsightsData {
   funnel: { contacts: number; reached: number; success: number; stages: Record<string, number> };
 }
 
-const TOOLTIP = { background: "#0f1529", border: "1px solid rgba(255,255,255,.1)", borderRadius: 8, fontSize: 12 };
-const SENT_COLORS: Record<string, string> = { positive: "#34d399", neutral: "#94a3b8", negative: "#fb7185" };
+const SENT_COLORS: Record<string, string> = { positive: "emerald-400", neutral: "slate-500", negative: "rose-400" };
 
 export default function Insights() {
+  const ct = useChartTheme();
   const qc = useQueryClient();
   const [days, setDays] = useState<"7" | "14" | "30">("14");
   const q = useQuery({ queryKey: ["insights", days], queryFn: () => api<InsightsData>(`/insights?days=${days}`) });
@@ -32,8 +33,8 @@ export default function Insights() {
   });
   const d = q.data;
   const t = d?.totals ?? {};
-  const disp = Object.entries(d?.by_disposition ?? {}).map(([k, v]) => ({ key: k, name: DISPOSITION_META[k]?.label ?? k, value: v, color: DISPOSITION_META[k]?.color ?? "#64748b" })).sort((a, b) => b.value - a.value);
-  const sent = Object.entries(d?.by_sentiment ?? {}).map(([k, v]) => ({ name: k, value: v, color: SENT_COLORS[k] ?? "#64748b" }));
+  const disp = Object.entries(d?.by_disposition ?? {}).map(([k, v]) => ({ key: k, name: DISPOSITION_META[k]?.label ?? k, value: v, color: ct.tc(DISPOSITION_META[k]?.color ?? "slate-500") })).sort((a, b) => b.value - a.value);
+  const sent = Object.entries(d?.by_sentiment ?? {}).map(([k, v]) => ({ name: k, value: v, color: ct.tc(SENT_COLORS[k] ?? "slate-500") }));
   const funnel = d ? [
     { label: "Contacts in CRM", value: d.funnel.contacts, color: "bg-slate-400" },
     { label: "Conversations connected", value: d.funnel.reached, color: "bg-sky-400" },
@@ -53,7 +54,7 @@ export default function Insights() {
         <Card><EmptyState icon={<PhoneCall className="h-5 w-5" />} title="No conversations in this window">Talk to an agent or launch a campaign — insights update live.</EmptyState></Card>
       ) : (
         <>
-          <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-7">
+          <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-7">
             <StatCard label="Conversations" value={t.conversations} icon={<PhoneCall className="h-4 w-4" />} />
             <StatCard label="Connect rate" value={pct(t.connect_rate)} hint={`${t.connected} connected`} icon={<TrendingUp className="h-4 w-4" />} tone="cyan" />
             <StatCard label="Goal conversion" value={pct(t.success_rate)} hint={`${t.success} booked / qualified / promised`} icon={<Award className="h-4 w-4" />} tone="emerald" />
@@ -68,15 +69,15 @@ export default function Insights() {
                 <ResponsiveContainer>
                   <AreaChart data={d.daily}>
                     <defs>
-                      <linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#818cf8" stopOpacity={0.4} /><stop offset="100%" stopColor="#818cf8" stopOpacity={0} /></linearGradient>
-                      <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34d399" stopOpacity={0.4} /><stop offset="100%" stopColor="#34d399" stopOpacity={0} /></linearGradient>
+                      <linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={ct.tc("indigo-400")} stopOpacity={0.4} /><stop offset="100%" stopColor={ct.tc("indigo-400")} stopOpacity={0} /></linearGradient>
+                      <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={ct.tc("emerald-400")} stopOpacity={0.4} /><stop offset="100%" stopColor={ct.tc("emerald-400")} stopOpacity={0} /></linearGradient>
                     </defs>
-                    <CartesianGrid stroke="rgba(255,255,255,.04)" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: "#64748b", fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} width={30} />
-                    <Tooltip contentStyle={TOOLTIP} />
-                    <Area type="monotone" dataKey="conversations" name="Conversations" stroke="#818cf8" fill="url(#gv)" strokeWidth={2} />
-                    <Area type="monotone" dataKey="success" name="Goal reached" stroke="#34d399" fill="url(#gs)" strokeWidth={2} />
+                    <CartesianGrid stroke={ct.grid} vertical={false} />
+                    <XAxis dataKey="date" tick={ct.tick} tickLine={false} axisLine={false} />
+                    <YAxis tick={ct.tick} tickLine={false} axisLine={false} allowDecimals={false} width={30} />
+                    <Tooltip {...ct.tooltip} />
+                    <Area type="monotone" dataKey="conversations" name="Conversations" stroke={ct.tc("indigo-400")} fill="url(#gv)" strokeWidth={2} />
+                    <Area type="monotone" dataKey="success" name="Goal reached" stroke={ct.tc("emerald-400")} fill="url(#gs)" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -86,7 +87,7 @@ export default function Insights() {
                 <ResponsiveContainer>
                   <PieChart>
                     <Pie data={sent} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2} stroke="none">{sent.map((s) => <Cell key={s.name} fill={s.color} />)}</Pie>
-                    <Tooltip contentStyle={TOOLTIP} />
+                    <Tooltip {...ct.tooltip} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -98,8 +99,8 @@ export default function Insights() {
                 <ResponsiveContainer>
                   <BarChart data={disp} layout="vertical" margin={{ left: 20 }}>
                     <XAxis type="number" hide allowDecimals={false} />
-                    <YAxis type="category" dataKey="name" width={140} tick={{ fill: "#94a3b8", fontSize: 11 }} tickLine={false} axisLine={false} />
-                    <Tooltip contentStyle={TOOLTIP} cursor={{ fill: "rgba(255,255,255,.03)" }} />
+                    <YAxis type="category" dataKey="name" width={140} tick={{ ...ct.tick, fill: ct.tc("slate-400") }} tickLine={false} axisLine={false} />
+                    <Tooltip {...ct.tooltip} cursor={ct.cursor} />
                     <Bar dataKey="value" radius={[0, 4, 4, 0]}>{disp.map((x) => <Cell key={x.key} fill={x.color} />)}</Bar>
                   </BarChart>
                 </ResponsiveContainer>

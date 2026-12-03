@@ -26,7 +26,7 @@ export default function System() {
               const ok = k === "llm" ? c.reachable : c.ok;
               return (
                 <div key={k} className="card p-4">
-                  <div className="flex items-center justify-between"><Icon className="h-4 w-4 text-slate-400" /><span className={`h-2.5 w-2.5 rounded-full ${ok ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.6)]" : "bg-amber-400"}`} /></div>
+                  <div className="flex items-center justify-between"><Icon className="h-4 w-4 text-slate-400" /><span className={`h-2.5 w-2.5 rounded-full ${ok ? "bg-emerald-400 animate-pulseRing" : "bg-amber-400"}`} /></div>
                   <div className="mt-3 text-sm font-semibold text-white">{LABELS[k] ?? k}</div>
                   <div className="mt-0.5 text-xs text-slate-500">
                     {k === "llm" ? `${c.provider} · ${c.model}${c.reachable ? "" : " (unreachable → fallback)"}` : ok ? (c.latency_ms !== undefined ? `${c.latency_ms} ms` : c.version ?? "ok") : c.error}

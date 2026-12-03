@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AgentAvatar, DispositionPill } from "../components/agents";
 import { Button, Card, PageHeader, PageLoader, Pill, StatCard, StatusBadge, cn } from "../components/ui";
 import { DISPOSITION_META, type Campaign, type Turn } from "../lib/agentTypes";
+import { useChartTheme } from "../lib/theme";
 import { api, errorMessage } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { ago, dateTime } from "../lib/format";
@@ -21,6 +22,7 @@ const CONTACT_STATUS: Record<string, string> = {
 interface LiveCall { conversation_id: string; contact?: string; turns: Turn[]; status: string; updated: number }
 
 export default function CampaignDetail() {
+  const ct = useChartTheme();
   const { id } = useParams();
   const qc = useQueryClient();
   const { can } = useAuth();
@@ -47,7 +49,7 @@ export default function CampaignDetail() {
   const st = c.stats;
   const active = c.status === "running" || c.status === "paused";
   const byName = Object.fromEntries((c.contacts ?? []).filter((x) => x.conversation_id).map((x) => [x.conversation_id, x.name]));
-  const pie = Object.entries(st.by_disposition ?? {}).map(([k, v]) => ({ name: DISPOSITION_META[k]?.label ?? k, value: v, color: DISPOSITION_META[k]?.color ?? "#64748b" }));
+  const pie = Object.entries(st.by_disposition ?? {}).map(([k, v]) => ({ name: DISPOSITION_META[k]?.label ?? k, value: v, color: ct.tc(DISPOSITION_META[k]?.color ?? "slate-500") }));
   const liveCalls = Object.values(live).sort((a, b) => b.updated - a.updated).slice(0, 4);
 
   async function control(action: "pause" | "resume" | "cancel") {
@@ -121,7 +123,7 @@ export default function CampaignDetail() {
                   <Pie data={pie} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} paddingAngle={2} stroke="none">
                     {pie.map((p) => <Cell key={p.name} fill={p.color} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ background: "#0f1529", border: "1px solid rgba(255,255,255,.1)", borderRadius: 8, fontSize: 12 }} />
+                  <Tooltip {...ct.tooltip} />
                 </PieChart>
               </ResponsiveContainer>
               <div className="space-y-1 px-2">

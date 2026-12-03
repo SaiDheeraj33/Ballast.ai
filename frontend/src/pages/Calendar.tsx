@@ -62,7 +62,7 @@ export default function Calendar() {
               {days.map((d) => (
                 <div key={d.toISOString()} className={cn("px-2 py-2.5 text-center text-xs", isSameDay(d, new Date()) ? "text-indigo-300" : "text-slate-400")}>
                   <div className="font-semibold uppercase tracking-wide">{format(d, "EEE")}</div>
-                  <div className={cn("mx-auto mt-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm", isSameDay(d, new Date()) && "bg-indigo-500 text-white")}>{format(d, "d")}</div>
+                  <div className={cn("mx-auto mt-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm", isSameDay(d, new Date()) && "bg-brand-600 font-semibold text-paper")}>{format(d, "d")}</div>
                 </div>
               ))}
             </div>

@@ -1,5 +1,20 @@
 import { formatDistanceToNowStrict, format } from "date-fns";
 
+/** Compact relative time for dense cards: "35m", "4h", "28d". */
+export function agoShort(iso?: string | null) {
+  const a = ago(iso);
+  if (a === "—") return a;
+  return a
+    .replace(" ago", "")
+    .replace(/^in /, "")
+    .replace(/ seconds?/, "s")
+    .replace(/ minutes?/, "m")
+    .replace(/ hours?/, "h")
+    .replace(/ days?/, "d")
+    .replace(/ months?/, "mo")
+    .replace(/ years?/, "y");
+}
+
 export function ago(iso?: string | null) {
   if (!iso) return "—";
   try {
